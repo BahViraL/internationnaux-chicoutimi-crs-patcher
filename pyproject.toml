@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "team-patcher"
+version = "1.0.0"
+description = "Team-owned C/C++ vulnerability-patching CRS derived from crs-patcher-claude-code"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "Team Atlanta"}, {name = "CSAW26-CRC team"}]
+dependencies = []
+
+[project.scripts]
+run_patcher = "patcher:main"
+
+[tool.setuptools]
+py-modules = ["patcher"]
+
+[tool.setuptools.packages.find]
+include = ["agents", "agents.*"]
+
+[tool.setuptools.package-data]
+agents = ["*.md", "sections/*.md"]

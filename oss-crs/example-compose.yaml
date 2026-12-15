@@ -1,0 +1,37 @@
+##############################################################################
+#                        CRS Compose Configuration                           #
+#                     Example for team-patcher                               #
+##############################################################################
+#
+# The root `configs/team-patcher.yaml` is the supported local compose. This file
+# only illustrates the shape of the configuration.
+
+# --- General Settings -------------------------------------------------------
+run_env: local
+docker_registry: local
+
+# --- Infrastructure ---------------------------------------------------------
+oss_crs_infra:
+  cpuset: "0-15"
+  memory: "64G"
+
+# --- LLM Configuration ------------------------------------------------------
+llm_config:
+  litellm:
+    mode: internal
+    model_check: false
+    internal:
+      config_path: configs/litellm-config.yaml
+
+# --- CRS (team-patcher) -----------------------------------------------------
+# Builder and runner sidecars are injected by the framework automatically.
+team-patcher:
+  source:
+    local_path: crs/team-patcher
+  cpuset: "0-15"
+  memory: "64G"
+  llm_budget: 50                                    # LLM budget in USD (independent of the Finder)
+  additional_env:
+    CRS_AGENT: claude_code
+    ANTHROPIC_MODEL: claude-sonnet-5
+    TEAM_PATCHER_TEST_POLICY: allow_not_available

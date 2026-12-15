@@ -1,0 +1,56 @@
+name: team-patcher
+type:
+  - bug-fixing
+version: 1.0.0
+# Team Patcher, derived from crs-patcher-claude-code (see docs/architecture.md).
+# Local Template default. Set an explicit REGISTRY in docker-bake.hcl only when
+# this derived CRS is intentionally published under a repository you control.
+docker_registry: local
+
+prepare_phase:
+  hcl: oss-crs/docker-bake.hcl
+
+target_build_phase:
+  - name: default-build
+    dockerfile: oss-crs/builder.Dockerfile
+    outputs:
+      - build
+      - src
+
+crs_run_phase:
+  patcher:
+    dockerfile: oss-crs/patcher.Dockerfile
+    additional_env:
+      # Default values. To override, set additional_env in compose yaml.
+      CRS_AGENT: claude_code
+      # Optional OAuth fallback. LiteLLM-mode wrappers explicitly clear this
+      # variable so Claude Code uses the framework-injected proxy instead.
+      CLAUDE_CODE_OAUTH_TOKEN: "${CLAUDE_CODE_OAUTH_TOKEN:-}"
+      ANTHROPIC_MODEL: claude-sonnet-5
+      CLAUDE_CODE_SUBAGENT_MODEL: claude-sonnet-5
+      ANTHROPIC_DEFAULT_OPUS_MODEL: claude-sonnet-5
+      ANTHROPIC_DEFAULT_SONNET_MODEL: claude-sonnet-5
+      ANTHROPIC_DEFAULT_HAIKU_MODEL: claude-sonnet-5
+      CLAUDE_CODE_EFFORT_LEVEL: high
+      CLAUDE_CODE_ALWAYS_ENABLE_EFFORT: "1"
+      # Team patch gate (see agents/team_patcher.py::PatcherConfig).
+      TEAM_PATCHER_RUNNER: libcrs
+      TEAM_PATCHER_TEST_POLICY: allow_not_available
+      TEAM_PATCHER_ALLOW_NO_POV: "0"
+      # AGENT_TIMEOUT: "0"  # seconds, 0 = no limit (default)
+
+supported_target:
+  mode:
+    - full
+    - delta
+  language:
+    - c
+    - c++
+  sanitizer:
+    - address
+    - undefined
+  architecture:
+    - x86_64
+
+required_llms:
+  - claude-sonnet-5

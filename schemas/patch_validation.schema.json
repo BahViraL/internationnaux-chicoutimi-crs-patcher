@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "team-patcher/patch_validation.schema.json",
+  "title": "Local patch validation verdict",
+  "type": "object",
+  "required": ["schema_version", "candidate", "candidate_name", "patch_sha256", "harness", "runner", "runner_verified", "verdict", "reasons", "test_policy", "steps", "povs_total", "povs_passed", "tests_status", "evaluated_at", "note"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 2},
+    "candidate": {"type": "string"},
+    "candidate_name": {"type": "string"},
+    "patch_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "harness": {"type": "string"},
+    "runner": {"type": "string"},
+    "runner_verified": {"type": "boolean"},
+    "verdict": {"type": "string", "enum": ["accepted", "rejected", "unverified"]},
+    "reasons": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "test_policy": {"type": "string", "enum": ["require_passed", "allow_not_available"]},
+    "path_check": {"type": ["object", "null"]},
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["step", "command", "retcode", "passed", "stdout_excerpt", "stderr_excerpt"],
+        "additionalProperties": false,
+        "properties": {
+          "step": {"type": "string", "enum": ["apply-patch-build", "run-pov", "apply-patch-test"]},
+          "target": {"type": ["string", "null"]},
+          "command": {"type": "array", "items": {"type": "string"}},
+          "retcode": {"type": ["integer", "null"]},
+          "process_returncode": {"type": ["integer", "null"]},
+          "passed": {"type": "boolean"},
+          "error": {"type": ["string", "null"]},
+          "response_dir": {"type": ["string", "null"]},
+          "rebuild_id": {"type": ["string", "null"]},
+          "stdout_excerpt": {"type": "string"},
+          "stderr_excerpt": {"type": "string"}
+        }
+      }
+    },
+    "povs_total": {"type": "integer", "minimum": 0},
+    "povs_passed": {"type": "integer", "minimum": 0},
+    "rebuild_id": {"type": ["string", "null"]},
+    "tests_status": {
+      "type": ["string", "null"],
+      "enum": ["passed", "failed", "not_available", "unverified", null],
+      "description": "apply-patch-test classification. Retcode 0 with 'No test script found' is not_available, never passed."
+    },
+    "published_path": {"type": ["string", "null"]},
+    "evaluated_at": {"type": "string"},
+    "note": {"type": "string"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"verdict": {"not": {"const": "accepted"}}}},
+      "then": {"properties": {"published_path": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"verdict": {"const": "accepted"}}},
+      "then": {"properties": {"tests_status": {"enum": ["passed", "not_available"]}}}
+    }
+  ]
+}

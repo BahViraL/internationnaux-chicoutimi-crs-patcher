@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "team-patcher/root_cause.schema.json",
+  "title": "Deterministic root-cause evidence (hypothesis)",
+  "type": "object",
+  "required": ["schema_version", "status", "harness", "sanitizer", "povs", "bug_types", "signatures", "delta_files", "bug_candidate_locations", "suspects", "generated_at", "note"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "status": {"type": "string", "enum": ["hypothesis", "insufficient-evidence"]},
+    "harness": {"type": "string"},
+    "sanitizer": {"type": "string"},
+    "povs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pov", "sha256", "base_retcode", "runner_error", "crash"],
+        "additionalProperties": false,
+        "properties": {
+          "pov": {"type": "string"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "base_retcode": {"type": ["integer", "null"]},
+          "runner_error": {"type": ["string", "null"]},
+          "crash": {"type": ["object", "null"]}
+        }
+      }
+    },
+    "bug_types": {"type": "array", "items": {"type": "string"}},
+    "signatures": {"type": "array", "items": {"type": "string"}},
+    "delta_files": {"type": "array", "items": {"type": "string"}},
+    "bug_candidate_locations": {"type": "array", "items": {"type": "object"}},
+    "suspects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "function", "line", "weight", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "file": {"type": "string"},
+          "function": {"type": ["string", "null"]},
+          "line": {"type": ["integer", "null"]},
+          "weight": {"type": "number"},
+          "evidence": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "generated_at": {"type": "string"},
+    "note": {"type": "string"}
+  }
+}
